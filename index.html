@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>史刘谦 | HUST 轮机工程</title>
+    <style>
+        /* --- 全局重置与变量 --- */
+        :root {
+            --primary: #00f2ff; /* 赛博蓝 */
+            --secondary: #ff0055; /* 警示红 */
+            --bg: #0a0a0a;
+            --glass: rgba(20, 20, 20, 0.7);
+            --text: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 动态背景 Canvas --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* --- 主容器 --- */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+            position: relative;
+            animation: fadeIn 1s ease-out;
+        }
+
+        /* --- 头部区域 --- */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .subtitle {
+            color: var(--primary);
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* --- 导航按钮 --- */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- 内容展示区 --- */
+        .content-area {
+            min-height: 200px;
+            position: relative;
+        }
+
+        .section {
+            display: none;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            border-left: 4px solid var(--secondary);
+            padding-left: 10px;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+
+        /* --- 技能条样式 --- */
+        .skill-bar {
+            background: #333;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0;
+            transition: width 1s ease-in-out;
+        }
+
+        /* --- 底部 --- */
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* --- 动画关键帧 --- */
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 移动端适配 --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .tab-btn { padding: 0.6rem 1rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景画布 -->
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <h1 id="typewriter"></h1>
+            <div class="subtitle">HUST 25' 轮机工程 // SYSTEM ONLINE</div>
+        </header>
+
+        <!-- 导航菜单 -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('profile')">关于我</button>
+            <button class="tab-btn" onclick="switchTab('major')">轮机工程</button>
+            <button class="tab-btn" onclick="switchTab('football')">⚽ 足球</button>
+            <button class="tab-btn" onclick="switchTab('csgo')">🔫 CSGO</button>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 个人简介 -->
+            <div id="profile" class="section active">
+                <h2>身份识别中...</h2>
+                <p>你好，我是<strong>史刘谦</strong>。</p>
+                <p>华中科技大学 2025 级轮机工程专业学生。</p>
+                <p>在这个充满代码与钢铁的世界里，我既能在机房里钻研热力学定律，也能在绿茵场上奔跑，或者在 Dust2 上精准爆头。</p>
+                <p style="color: var(--primary);">//</p>
+            </div>
+
+            <!-- 专业介绍 -->
+            <div id="major" class="section">
+                <h2>轮机工程 // Engineering</h2>
+                <p>掌握船舶动力装置的“心脏”。我们的征途是星辰大海，也是精密机械。</p>
+                <div style="margin-top: 15px;">
+                    <p>高等数学</p>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 85%"></div></div>
+                    <p>工程制图</p>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 70%"></div></div>
+                    <p>热工基础</p>
+                    <div class="skill-bar"><div class="skill-fill" style="width: 60%"></div></div>
+                </div>
+            </div>
+
+            <!-- 足球爱好 -->
+            <div id="football" class="section">
+                <h2>绿茵场 // Football</h2>
+                <p>无兄弟，不足球。享受奔跑的感觉和团队配合的默契。</p>
+                <ul>
+                    <li>位置：中场 / 边锋</li>
+                    <li>擅长：长传调度、远射</li>
+                    <li>偶像：c罗</li>
+                </ul>
+                <br>
+                <p><em>"足球是圆的，一切皆有可能。"</em></p>
+            </div>
+
+            <!-- CSGO 爱好 -->
+            <div id="csgo" class="section">
+                <h2>反恐精英 // CSGO</h2>
+                <p>Rush B! 这里的每一颗子弹都需要计算。</p>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <div style="background: #222; padding: 10px; flex: 1; border: 1px solid #444;">
+                        <h3 style="color:var(--secondary)">AK-47</h3>
+                        <p>压枪稳定</p>
+                    </div>
+                    <div style="background: #222; padding: 10px; flex: 1; border: 1px solid #444;">
+                        <h3 style="color:var(--primary)">AWP</h3>
+                        <p>瞬镜反应快</p>
+                    </div>
+                </div>
+                <br>
+                <p>目前段位：<span style="color: gold; font-weight: bold;">s</span> (目标)</p>
+            </div>
+        </div>
+
+        <footer>
+            &copy; 2025 Shi Liuqian | Powered by AI & Code
+        </footer>
+    </div>
+
+    <script>
+        // --- 1. 打字机效果 ---
+        const text = "SHI LIUQIAN";
+        const titleElement = document.getElementById('typewriter');
+        let index = 0;
+
+        function typeWriter() {
+            if (index < text.length) {
+                titleElement.innerHTML += text.charAt(index);
+                index++;
+                setTimeout(typeWriter, 150);
+            }
+        }
+        window.onload = typeWriter;
+
+        // --- 2. Tab 切换逻辑 ---
+        function switchTab(tabId) {
+            // 隐藏所有内容
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            // 取消所有按钮激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // 显示选中的内容
+            document.getElementById(tabId).classList.add('active');
+            // 激活当前按钮（通过 event.target 查找有点麻烦，这里简单处理，遍历匹配 onclick 属性不太优雅，
+            // 更好的方式是给按钮加 data-target，但为了保持代码极简，我们用下面的方法）
+            const buttons = document.querySelectorAll('.tab-btn');
+            if(tabId === 'profile') buttons[0].classList.add('active');
+            if(tabId === 'major') buttons[1].classList.add('active');
+            if(tabId === 'football') buttons[2].classList.add('active');
+            if(tabId === 'csgo') buttons[3].classList.add('active');
+        }
+
+        // --- 3. 动态粒子背景 (Canvas) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = '#00f2ff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+                // 连线效果
+                for (let j = i; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x;
+                    const dy = particlesArray[i].y - particlesArray[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 242, 255, ${1 - distance/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
